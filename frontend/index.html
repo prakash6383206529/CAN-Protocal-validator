@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAO CAN V3.4 Simulator</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>DAO CAN V3.4 Simulator</h1>
+  <div id="conn-status" class="badge disconnected">Disconnected</div>
+</header>
+
+<div class="toolbar">
+  <button onclick="sendCmd({action:'run_scenario', scenario:'normal_boot'})">▶ Normal Boot</button>
+  <button onclick="sendCmd({action:'run_scenario', scenario:'bms_overtemp'})">🔥 BMS Overtemp</button>
+  <button onclick="sendCmd({action:'run_scenario', scenario:'soc_drain'})">🔋 SOC Drain</button>
+  <button onclick="sendCmd({action:'start_handshake'})">🤝 Force Handshake</button>
+  <button onclick="sendCmd({action:'get_status'})">📊 Refresh Status</button>
+  <button onclick="clearLog()">🗑 Clear Log</button>
+</div>
+
+<div class="grid">
+  <!-- Node cards -->
+  <div class="node-panel" id="panel-VCU">
+    <h3>🔵 VCU <span class="node-badge">Master</span></h3>
+    <div class="node-data" id="data-VCU">Waiting...</div>
+  </div>
+  <div class="node-panel" id="panel-BMS">
+    <h3>🟡 BMS <span class="node-badge">0x30H</span></h3>
+    <div class="node-data" id="data-BMS">Waiting...</div>
+    <div class="fault-inject">
+      <b>Fault inject:</b>
+      <button onclick="injectFault('BMS','TEMP_OVERTEMP')">Overtemp</button>
+      <button onclick="injectFault('BMS','SOC_DRAIN_FAST')">SOC drain</button>
+      <button onclick="clearFault('BMS')">Clear</button>
+    </div>
+  </div>
+  <div class="node-panel" id="panel-MCU">
+    <h3>🔴 MCU <span class="node-badge">0x20H</span></h3>
+    <div class="node-data" id="data-MCU">Not yet started</div>
+  </div>
+  <div class="node-panel" id="panel-CHG">
+    <h3>🟢 CHG <span class="node-badge">0x50H</span></h3>
+    <div class="node-data" id="data-CHG">Not yet started</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-row">
+  <div class="chart-card">
+    <h3>BMS — SOC & SOH (%)</h3>
+    <canvas id="chart-soc"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>BMS — Temperature (°C)</h3>
+    <canvas id="chart-temp"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>CAN bus — frames/sec</h3>
+    <canvas id="chart-fps"></canvas>
+  </div>
+</div>
+
+<!-- Frame log -->
+<div class="frame-log">
+  <h3>CAN frame log <span id="frame-count">0 frames</span></h3>
+  <div id="frame-table-wrap">
+    <table id="frame-table">
+      <thead><tr><th>Time</th><th>CAN ID</th><th>Sender</th><th>Data</th></tr></thead>
+      <tbody id="frame-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
